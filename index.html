@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NikahPlan 24M — Perencanaan Keuangan & Persiapan Pernikahan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js untuk visualisasi data interaktif -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        },
+                        slate: {
+                            850: '#172033',
+                            900: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #059669;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            margin-top: -6px;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #047857;
+        }
+        input[type="range"].slider-blue::-webkit-slider-thumb { background: #2563eb; }
+        input[type="range"].slider-amber::-webkit-slider-thumb { background: #d97706; }
+        input[type="range"].slider-teal::-webkit-slider-thumb { background: #0d9488; }
+
+        /* Smooth Tab Transitions */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        /* Print Styles for Exporting Summary */
+        @media print {
+            body { background: white !important; color: black !important; }
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            .tab-panel { display: block !important; margin-bottom: 2rem; page-break-inside: avoid; }
+            .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; border: 1px solid #e2e8f0 !important; }
+            canvas { max-height: 260px !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- Toast Notification Container (No alert() used) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center text-white shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-tight">NikahPlan <span class="text-emerald-600">24M</span></h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">Perencanaan Keuangan Pernikahan & Rumah Tangga</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="resetAllDefaults()" class="px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition flex items-center gap-1.5" title="Kembalikan ke pengaturan awal">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span class="hidden md:inline">Reset Default</span>
+                </button>
+                <button onclick="window.print()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+                    </svg>
+                    <span>Cetak / Simpan Ringkasan</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Print Header (Visible only when printing) -->
+    <div class="hidden print-only max-w-7xl mx-auto px-6 pt-6 pb-4 border-b border-slate-300">
+        <h1 class="text-2xl font-bold text-slate-900">Rencana Keuangan Pernikahan & Rumah Tangga (24 Bulan)</h1>
+        <p class="text-sm text-slate-600 mt-1" id="printSummarySubtitle">Simulasi Gaji Rp 9.000.000/bulan | Target Nikah Rp 100.000.000</p>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- HERO PARAMETER CONTROL PANEL -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold mb-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Parameter Utama Simulasi
+                    </div>
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900">Atur Kondisi Finansial & Target Pernikahan</h2>
+                </div>
+
+                <!-- Summary KPI Pill Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+                        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Beban Tabunganmu</p>
+                        <p id="kpiMonthlySave" class="font-display text-base sm:text-lg font-bold text-emerald-700 mt-0.5">Rp 4.950.000<span class="text-xs font-normal text-slate-500">/bln</span></p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+                        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Proyeksi Dana Akhir</p>
+                        <p id="kpiTotalProjected" class="font-display text-base sm:text-lg font-bold text-slate-900 mt-0.5">Rp 118.800.000</p>
+                    </div>
+                    <div id="kpiStatusCard" class="col-span-2 sm:col-span-1 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5">
+                        <p class="text-[11px] font-medium text-emerald-800 uppercase tracking-wider">Status Target Total</p>
+                        <p id="kpiSurplusStatus" class="font-display text-sm sm:text-base font-bold text-emerald-700 mt-0.5">Surplus Rp 2.800.000</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Inputs Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-5">
+                <!-- 1. Gaji Bulanan -->
+                <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-200/70">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="incomeInput" class="text-xs font-semibold text-slate-700">Gaji Bersih Bulanan</label>
+                        <div class="flex gap-1 no-print">
+                            <button onclick="setIncome(7000000)" class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 hover:border-emerald-500 text-slate-600 font-medium transition">7 Jt</button>
+                            <button onclick="setIncome(11000000)" class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 hover:border-emerald-500 text-slate-600 font-medium transition">11 Jt</button>
+                            <button onclick="setIncome(13000000)" class="text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200 hover:border-emerald-500 text-slate-600 font-medium transition">13 Jt</button>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+                        <input type="text" id="incomeInput" value="7.000.000" class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl font-display font-bold text-slate-900 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">Rasio tabungan ideal: <span id="idealSaveRatioBadge" class="font-semibold text-emerald-700">55%</span> dari gaji</p>
+                </div>
+
+                <!-- 2. Estimasi Biaya Pernikahan (Inflasi 60jt -> 100jt) -->
+                <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-200/70">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="weddingTargetInput" class="text-xs font-semibold text-slate-700">Target Biaya Pernikahan (500 Pax)</label>
+                        <span class="text-[11px] font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">Inflasi +66%</span>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+                        <input type="text" id="weddingTargetInput" value="100.000.000" class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl font-display font-bold text-slate-900 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">Naik dari estimasi saat ini <strong>Rp 60.000.000</strong> menjadi <strong>Rp 100 jt</strong></p>
+                </div>
+
+                <!-- 3. Target Dana Pasca-Nikah & Darurat -->
+                <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-200/70">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="postWeddingTargetInput" class="text-xs font-semibold text-slate-700">Target Dana Pasca-Nikah</label>
+                        <button onclick="switchTab('tab-projection')" class="text-[11px] text-emerald-700 hover:underline font-medium no-print">Rincian Hunian &rarr;</button>
+                    </div>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">Rp</span>
+                        <input type="text" id="postWeddingTargetInput" value="21.600.000" class="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl font-display font-bold text-slate-900 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition">
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5">Untuk kontrakan tahun pertama, perabot & dana darurat</p>
+                </div>
+
+                <!-- 4. Durasi Persiapan (12 - 36 Bulan) -->
+                <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-200/70">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="monthsSlider" class="text-xs font-semibold text-slate-700">Durasi Persiapan</label>
+                        <span id="monthsDisplay" class="font-display text-sm font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">24 Bulan (2 Thn)</span>
+                    </div>
+                    <input type="range" id="monthsSlider" min="12" max="36" step="1" value="24" class="w-full my-2">
+                    <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>12 Bln</span>
+                        <span>24 Bln (Target)</span>
+                        <span>36 Bln</span>
+                    </div>
+                </div>
+
+                <!-- 5. Porsi Patungan Pasangan (0% - 50%) -->
+                <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-200/70">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="partnerShareSlider" class="text-xs font-semibold text-slate-700">Porsi Patungan Pasangan</label>
+                        <span id="partnerShareDisplay" class="font-display text-sm font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-lg border border-blue-200">0% (Rp 0)</span>
+                    </div>
+                    <input type="range" id="partnerShareSlider" min="0" max="50" step="5" value="0" class="w-full my-2 slider-blue">
+                    <p id="partnerReliefNote" class="text-[11px] text-slate-500">100% biaya nikah ditanggung sendiri (Rp 100.000.000)</p>
+                </div>
+
+                <!-- 6. Akselerator: THR & Imbal Hasil RDPU -->
+                <div class="bg-slate-50/70 rounded-xl p-4 border border-slate-200/70 flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <label for="includeThrToggle" class="text-xs font-semibold text-slate-700 cursor-pointer">Masukkan 100% THR ke Dana Nikah</label>
+                            <p id="thrAmountNote" class="text-[11px] text-slate-500">2x THR = +Rp 18.000.000</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="includeThrToggle" class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                        </label>
+                    </div>
+
+                    <div class="mt-3 pt-2.5 border-t border-slate-200/80">
+                        <div class="flex justify-between items-center mb-1">
+                            <label for="rdpuRateSlider" class="text-xs font-semibold text-slate-700">Imbal Hasil RDPU / Deposito</label>
+                            <span id="rdpuRateDisplay" class="text-xs font-bold text-teal-700">0% / thn</span>
+                        </div>
+                        <input type="range" id="rdpuRateSlider" min="0" max="6" step="0.5" value="0" class="w-full slider-teal">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm no-print" role="tablist">
+            <button onclick="switchTab('tab-budget')" id="btn-tab-budget" class="tab-btn flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"/>
+                </svg>
+                <span>1. Alokasi Gaji & Pengeluaran</span>
+            </button>
+            <button onclick="switchTab('tab-projection')" id="btn-tab-projection" class="tab-btn flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                </svg>
+                <span>2. Proyeksi 24 Bln & Lock Vendor</span>
+            </button>
+            <button onclick="switchTab('tab-checklist')" id="btn-tab-checklist" class="tab-btn flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+                </svg>
+                <span>3. Checklist 4 Fase (<span id="navChecklistCount">0/10</span>)</span>
+            </button>
+        </nav>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: ALOKASI PERSENTASE GAJI & SIMULATOR PENGELUARAN BULANAN        -->
+        <!-- ===================================================================== -->
+        <section id="tab-budget" class="tab-panel active space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Column: Sliders & Expense Breakdown (7 cols) -->
+                <div class="lg:col-span-7 space-y-5">
+                    
+                    <!-- Card: Pembagian 4 Pos Utama Gaji -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">Pembagian Persentase Gaji Bulanan</h3>
+                                <p class="text-xs text-slate-500">Geser persentase tabungan atau sesuaikan rincian biaya hidup di bawah</p>
+                            </div>
+                            <span id="totalPercentBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Total: 100%</span>
+                        </div>
+
+                        <div class="space-y-5">
+                            <!-- Pos 1: Dana Pernikahan (Default 45%) -->
+                            <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80">
+                                <div class="flex justify-between items-center mb-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+                                        <span class="font-semibold text-sm text-slate-900">1. Dana Pernikahan (Resepsi & Akad)</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span id="wedPctLabel" class="font-display font-bold text-emerald-700 text-sm">45%</span>
+                                        <span class="text-xs text-slate-500 ml-1" id="wedNominalLabel">(Rp 4.050.000/bln)</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="wedPctSlider" min="10" max="70" step="1" value="45" class="w-full my-1.5">
+                                <div class="flex justify-between text-xs text-slate-600 mt-1">
+                                    <span>Akumulasi <span class="duration-text">24</span> bln: <strong id="wedAccumLabel" class="text-emerald-800">Rp 97.200.000</strong></span>
+                                    <span id="wedGapBadge" class="font-semibold text-amber-700">Kurang Rp 2.800.000 dr 100jt</span>
+                                </div>
+                            </div>
+
+                            <!-- Pos 2: Dana Pasca-Nikah & Darurat (Default 10%) -->
+                            <div class="p-4 rounded-xl bg-teal-50/60 border border-teal-200/80">
+                                <div class="flex justify-between items-center mb-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-teal-600"></span>
+                                        <span class="font-semibold text-sm text-slate-900">2. Dana Pasca-Nikah & Darurat Awal</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span id="postPctLabel" class="font-display font-bold text-teal-700 text-sm">10%</span>
+                                        <span class="text-xs text-slate-500 ml-1" id="postNominalLabel">(Rp 900.000/bln)</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="postPctSlider" min="0" max="35" step="1" value="10" class="w-full my-1.5 slider-teal">
+                                <div class="flex justify-between text-xs text-slate-600 mt-1">
+                                    <span>Akumulasi <span class="duration-text">24</span> bln: <strong id="postAccumLabel" class="text-teal-800">Rp 21.600.000</strong></span>
+                                    <span id="postGapBadge" class="font-semibold text-emerald-700">Target Rp 21,6 jt tercapai</span>
+                                </div>
+                            </div>
+
+                            <!-- Pos 3: Biaya Hidup Pokok / Needs (Default 35% - Driven by sub-sliders) -->
+                            <div class="p-4 rounded-xl bg-blue-50/40 border border-blue-200/80">
+                                <div class="flex justify-between items-center mb-3 pb-2 border-b border-blue-100">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+                                        <span class="font-semibold text-sm text-slate-900">3. Biaya Hidup Pokok (Needs)</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span id="needsPctLabel" class="font-display font-bold text-blue-700 text-sm">35%</span>
+                                        <span class="text-xs text-slate-500 ml-1" id="needsNominalLabel">(Rp 3.150.000/bln)</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Sub-sliders for Needs -->
+                                <div class="space-y-3 pl-2 border-l-2 border-blue-200">
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-slate-600">Kos / Tempat Tinggal & Utilitas</span>
+                                            <span id="subHousingVal" class="font-semibold text-slate-800">Rp 1.350.000</span>
+                                        </div>
+                                        <input type="range" id="subHousingSlider" min="0" max="3000000" step="50000" value="1350000" class="w-full slider-blue">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-slate-600">Makan Harian & Belanja Dapur</span>
+                                            <span id="subFoodVal" class="font-semibold text-slate-800">Rp 1.200.000</span>
+                                        </div>
+                                        <input type="range" id="subFoodSlider" min="500000" max="2500000" step="50000" value="1200000" class="w-full slider-blue">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-slate-600">Transportasi & Bensin</span>
+                                            <span id="subTransportVal" class="font-semibold text-slate-800">Rp 600.000</span>
+                                        </div>
+                                        <input type="range" id="subTransportSlider" min="100000" max="1500000" step="50000" value="600000" class="w-full slider-blue">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pos 4: Gaya Hidup & Hiburan / Wants (Default 10% - Driven by sub-sliders) -->
+                            <div class="p-4 rounded-xl bg-amber-50/40 border border-amber-200/80">
+                                <div class="flex justify-between items-center mb-3 pb-2 border-b border-amber-100">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                        <span class="font-semibold text-sm text-slate-900">4. Gaya Hidup & Hiburan (Wants)</span>
+                                    </div>
+                                    <div class="text-right">
+                                        <span id="wantsPctLabel" class="font-display font-bold text-amber-700 text-sm">10%</span>
+                                        <span class="text-xs text-slate-500 ml-1" id="wantsNominalLabel">(Rp 900.000/bln)</span>
+                                    </div>
+                                </div>
+
+                                <!-- Sub-sliders for Wants -->
+                                <div class="space-y-3 pl-2 border-l-2 border-amber-200">
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-slate-600">Biaya Kencan (Dating) & Hiburan</span>
+                                            <span id="subDatingVal" class="font-semibold text-slate-800">Rp 500.000</span>
+                                        </div>
+                                        <input type="range" id="subDatingSlider" min="0" max="1500000" step="50000" value="500000" class="w-full slider-amber">
+                                    </div>
+                                    <div>
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-slate-600">Kebutuhan Pribadi & Tak Terduga</span>
+                                            <span id="subMiscVal" class="font-semibold text-slate-800">Rp 400.000</span>
+                                        </div>
+                                        <input type="range" id="subMiscSlider" min="0" max="1500000" step="50000" value="400000" class="w-full slider-amber">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Unallocated / Deficit Alert Box -->
+                            <div id="balanceAlertBox" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-2.5">
+                                    <span id="balanceIcon" class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">✓</span>
+                                    <div>
+                                        <p id="balanceTitle" class="text-xs font-bold text-emerald-900">Alokasi Gaji Seimbang (100%)</p>
+                                        <p id="balanceDesc" class="text-[11px] text-emerald-700">Seluruh Rp 9.000.000 teralokasi dengan rasio tabungan 55%.</p>
+                                    </div>
+                                </div>
+                                <button id="autoBalanceBtn" onclick="autoBalanceWedding()" class="hidden px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 transition shrink-0 no-print">
+                                    Sesuaikan Otomatis
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Visual Chart & Summary Table (5 cols) -->
+                <div class="lg:col-span-5 space-y-5">
+                    
+                    <!-- Donut Chart Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                        <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg mb-1">Komposisi Alokasi Gaji</h3>
+                        <p class="text-xs text-slate-500 mb-4">Perbandingan porsi tabungan masa depan vs biaya hidup</p>
+                        
+                        <div class="relative h-60 w-full flex items-center justify-center">
+                            <canvas id="allocationDonutChart"></canvas>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                                <span class="text-[11px] font-medium text-slate-400">Rasio Tabungan</span>
+                                <span id="donutCenterRatio" class="font-display text-2xl font-extrabold text-emerald-600">55%</span>
+                                <span id="donutCenterNominal" class="text-xs font-semibold text-slate-600">Rp 4,95 Jt/bln</span>
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan Tabel Cepat -->
+                        <div class="mt-5 pt-4 border-t border-slate-100 overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="text-slate-400 border-b border-slate-100">
+                                        <th class="py-2 font-semibold">Kelompok</th>
+                                        <th class="py-2 font-semibold text-right">Bulanan</th>
+                                        <th class="py-2 font-semibold text-right">Akhir (<span class="duration-text">24</span> Bln)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-slate-700">
+                                    <tr>
+                                        <td class="py-2.5 font-medium flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-600"></span>Dana Nikah</td>
+                                        <td id="tblWedMonthly" class="py-2.5 text-right font-semibold">Rp 4.050.000</td>
+                                        <td id="tblWedTotal" class="py-2.5 text-right font-bold text-emerald-700">Rp 97.200.000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 font-medium flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-600"></span>Pasca-Nikah</td>
+                                        <td id="tblPostMonthly" class="py-2.5 text-right font-semibold">Rp 900.000</td>
+                                        <td id="tblPostTotal" class="py-2.5 text-right font-bold text-teal-700">Rp 21.600.000</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 font-medium flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-600"></span>Needs (35%)</td>
+                                        <td id="tblNeedsMonthly" class="py-2.5 text-right font-semibold">Rp 3.150.000</td>
+                                        <td class="py-2.5 text-right text-slate-400">—</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 font-medium flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span>Wants (10%)</td>
+                                        <td id="tblWantsMonthly" class="py-2.5 text-right font-semibold">Rp 900.000</td>
+                                        <td class="py-2.5 text-right text-slate-400">—</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Insight Card -->
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-850 text-white rounded-2xl p-5 shadow-sm">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-sm text-white">Strategi Menutup Selisih Rp 100 Juta</h4>
+                                <p id="dynamicAdviceText" class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                                    Dengan tabungan Rp 4.050.000/bulan selama 24 bulan, terkumpul <strong>Rp 97.200.000</strong>. Aktifkan opsi <strong>THR</strong> atau <strong>RDPU 5%</strong> di panel atas untuk melampaui target Rp 100 juta tanpa memotong uang makan.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: PROYEKSI 24 BULAN, LOCK HARGA VENDOR & MODAL PASCA-NIKAH       -->
+        <!-- ===================================================================== -->
+        <section id="tab-projection" class="tab-panel space-y-6">
+            
+            <!-- Growth Projection Chart -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                    <div>
+                        <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">Kurva Pertumbuhan Tabungan (Bulan 1 – <span class="duration-text">24</span>)</h3>
+                        <p class="text-xs text-slate-500">Visualisasi akumulasi Dana Nikah, Dana Pasca-Nikah, lonjakan THR (Bulan 12 & 24), dan imbal hasil investasi</p>
+                    </div>
+                    <div class="flex flex-wrap gap-3 text-xs">
+                        <span class="inline-flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span>Dana Nikah</span>
+                        <span class="inline-flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-2.5 rounded-sm bg-teal-500"></span>Pasca-Nikah</span>
+                        <span class="inline-flex items-center gap-1.5 text-slate-600"><span class="w-2.5 h-0.5 bg-rose-500"></span>Target Total</span>
+                    </div>
+                </div>
+                <div class="h-72 sm:h-80 w-full">
+                    <canvas id="growthProjectionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Two-Column Simulators: Vendor Lock-Price & Post-Wedding Setup -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- 1. Breakdown Biaya Nikah 500 Pax & Lock-Price DP Simulator -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Strategi Anti-Inflasi</span>
+                            <span class="text-xs font-semibold text-slate-500">Kapasitas: 500 Pax (250 Undangan)</span>
+                        </div>
+                        <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">Rincian Pos Nikah & Simulasi Lock Harga DP</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">
+                            Mengunci harga (DP 30%) di tahun pertama untuk pos terbesar mencegah lonjakan harga dari Rp 60 jt ke Rp 100 jt. Centang vendor yang sudah di-DP:
+                        </p>
+
+                        <div id="vendorBreakdownList" class="space-y-3">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-100 bg-slate-50 rounded-xl p-4">
+                        <div class="flex justify-between items-center text-xs mb-1.5">
+                            <span class="text-slate-600 font-medium">Estimasi Kebutuhan DP (30% Vendor Terpilih):</span>
+                            <span id="vendorDpNeeded" class="font-display font-bold text-slate-900 text-sm">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-600 font-medium">Potensi Penghematan Inflasi (Lock Price Yr-1):</span>
+                            <span id="vendorInflationSaved" class="font-display font-bold text-emerald-700 text-sm">Rp 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Simulasi Kebutuhan Awal Pasca-Nikah -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800">Kehidupan Setelah Nikah</span>
+                            <span id="postFundAvailableBadge" class="text-xs font-bold text-teal-700">Dana Tersedia: Rp 21.600.000</span>
+                        </div>
+                        <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">Kalkulator Modal Awal Rumah Tangga</h3>
+                        <p class="text-xs text-slate-500 mt-1 mb-4">
+                            Sesuaikan estimasi sewa hunian dan perabot dasar agar tidak menggerus arus kas bulanan setelah menikah:
+                        </p>
+
+                        <div class="space-y-3.5" id="postWeddingItemsContainer">
+                            <!-- Item 1: Kontrakan -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="font-medium text-slate-700">Sewa Kontrakan / Apartemen (Tahun ke-1)</span>
+                                    <span id="pwRentVal" class="font-bold text-slate-900">Rp 12.000.000</span>
+                                </div>
+                                <input type="range" id="pwRentSlider" min="0" max="25000000" step="500000" value="12000000" class="w-full slider-teal">
+                            </div>
+                            <!-- Item 2: Perabot Esensial -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="font-medium text-slate-700">Perabot Dasar (Kasur, Kulkas, Kompor, Mesin Cuci)</span>
+                                    <span id="pwFurnVal" class="font-bold text-slate-900">Rp 6.000.000</span>
+                                </div>
+                                <input type="range" id="pwFurnSlider" min="0" max="15000000" step="500000" value="6000000" class="w-full slider-teal">
+                            </div>
+                            <!-- Item 3: Dana Darurat Awal -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="font-medium text-slate-700">Cadangan Dana Darurat & Biaya Pindahan</span>
+                                    <span id="pwEmergVal" class="font-bold text-slate-900">Rp 3.600.000</span>
+                                </div>
+                                <input type="range" id="pwEmergSlider" min="0" max="10000000" step="200000" value="3600000" class="w-full slider-teal">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="pwSummaryBox" class="mt-5 pt-4 border-t border-slate-100 bg-teal-50/70 rounded-xl p-4">
+                        <div class="flex justify-between items-center text-xs mb-1.5">
+                            <span class="text-slate-700 font-medium">Total Kebutuhan Awal Pasca-Nikah:</span>
+                            <span id="pwTotalNeeded" class="font-display font-bold text-slate-900 text-sm">Rp 21.600.000</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-700 font-medium">Selisih terhadap Akumulasi Tabungan Pasca-Nikah:</span>
+                            <span id="pwDiffStatus" class="font-display font-bold text-emerald-700 text-sm">Pas (Rp 0)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: ROADMAP & CHECKLIST INTERAKTIF 4 FASE (24 BULAN)               -->
+        <!-- ===================================================================== -->
+        <section id="tab-checklist" class="tab-panel space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                
+                <!-- Checklist Header & Progress Bar -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                    <div>
+                        <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg">Roadmap & Checklist Persiapan 24 Bulan</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Centang setiap tahapan yang sudah selesai. Progres tersimpan otomatis di perangkatmu.</p>
+                    </div>
+                    <div class="w-full md:w-72">
+                        <div class="flex justify-between text-xs font-semibold mb-1.5">
+                            <span class="text-slate-600">Progres Persiapan</span>
+                            <span id="checklistProgressText" class="text-emerald-700">0% (0/10 Selesai)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="checklistProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Custom Task Form -->
+                <form id="addTaskForm" class="mt-5 flex flex-col sm:flex-row gap-2.5 no-print">
+                    <select id="newTaskPhase" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Fase 1">Fase 1: Bulan 1–6</option>
+                        <option value="Fase 2">Fase 2: Bulan 7–12</option>
+                        <option value="Fase 3">Fase 3: Bulan 13–18</option>
+                        <option value="Fase 4">Fase 4: Bulan 19–24</option>
+                    </select>
+                    <input type="text" id="newTaskInput" placeholder="Tambah agenda persiapan baru (misal: Survei gedung serbaguna, buat paspor)..." class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition shrink-0">
+                        + Tambah Tugas
+                    </button>
+                </form>
+
+                <!-- 4 Phases Grid -->
+                <div id="checklistPhasesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+                    <!-- Populated dynamically via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-400 no-print">
+        <p>NikahPlan 24M &bull; Simulasi Perencanaan Keuangan Pernikahan & Rumah Tangga. Angka proyeksi bersifat estimasi untuk membantu pengambilan keputusan finansial.</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // 1. STATE & DEFAULT CONFIGURATION
+        // ==========================================
+        const DEFAULT_STATE = {
+            income: 7000000,
+            months: 24,
+            weddingTarget: 100000000,
+            postWeddingTarget: 21600000,
+            partnerSharePct: 0,
+            includeThr: false,
+            rdpuRate: 0,
+            // Allocations
+            wedPct: 45,
+            postPct: 10,
+            subHousing: 1350000,
+            subFood: 1200000,
+            subTransport: 600000,
+            subDating: 500000,
+            subMisc: 400000,
+            // Post-Wedding Setup Items
+            pwRent: 12000000,
+            pwFurn: 6000000,
+            pwEmerg: 3600000,
+            // Vendor DP Lock Tracker (indices locked)
+            lockedVendors: [0, 1]
+        };
+
+        const DEFAULT_CHECKLIST = [
+            {
+                id: 'c1',
+                phase: 'Fase 1',
+                phaseTitle: 'Fase 1: Bulan 1–6 (Fondasi & Komitmen)',
+                label: 'Diskusi terbuka dengan pasangan soal porsi patungan biaya nikah',
+                subline: 'Tentukan rasio kontribusi (misal 60:40 atau 50:50) agar beban Rp100 jt tidak ditanggung 100% sendiri',
+                checked: false
+            },
+            {
+                id: 'c2',
+                phase: 'Fase 1',
+                phaseTitle: 'Fase 1: Bulan 1–6 (Fondasi & Komitmen)',
+                label: 'Buka 2 rekening terpisah (Dana Nikah & Dana Rumah Tangga) + auto-debet gajian',
+                subline: 'Pisahkan dari rekening operasional agar tidak terpakai untuk jajan',
+                checked: false
+            },
+            {
+                id: 'c3',
+                phase: 'Fase 1',
+                phaseTitle: 'Fase 1: Bulan 1–6 (Fondasi & Komitmen)',
+                label: 'Alokasikan 100% THR dan bonus tahunan pertama ke pos Dana Nikah',
+                subline: '2x THR dalam 2 tahun (sekitar Rp18 juta) bisa menutup selisih kekurangan anggaran',
+                checked: false
+            },
+            {
+                id: 'c4',
+                phase: 'Fase 2',
+                phaseTitle: 'Fase 2: Bulan 7–12 (Lock Harga Vendor)',
+                label: 'Survei dan kunci harga (DP) venue & catering untuk 500 pax',
+                subline: 'Catering menyumbang 50%–60% biaya nikah; mengunci harga di tahun ke-1 mencegah kenaikan harga tahun depan',
+                checked: false
+            },
+            {
+                id: 'c5',
+                phase: 'Fase 2',
+                phaseTitle: 'Fase 2: Bulan 7–12 (Lock Harga Vendor)',
+                label: 'Evaluasi jumlah undangan 500 pax jika inflasi melampaui Rp100 juta',
+                subline: 'Opsi kompromi: pangkas daftar tamu ke 300–350 pax atau pilih konsep intimate agar sisa dana dialihkan ke modal rumah',
+                checked: false
+            },
+            {
+                id: 'c6',
+                phase: 'Fase 2',
+                phaseTitle: 'Fase 2: Bulan 7–12 (Lock Harga Vendor)',
+                label: 'Booking vendor inti (WO, Dekorasi, MUA/Busana, Dokumentasi)',
+                subline: 'Pilih paket all-in untuk menekan biaya printilan',
+                checked: false
+            },
+            {
+                id: 'c7',
+                phase: 'Fase 3',
+                phaseTitle: 'Fase 3: Bulan 13–18 (Persiapan Pasca-Nikah)',
+                label: 'Survei hunian pasca-nikah (kontrakan/apartemen) & hitung biaya sewa 1 tahun',
+                subline: 'Gunakan akumulasi pos Dana Pasca-Nikah (~Rp21,6 juta) untuk sewa tempat tinggal dan perabot dasar (kasur, kulkas, kompor, mesin cuci)',
+                checked: false
+            },
+            {
+                id: 'c8',
+                phase: 'Fase 3',
+                phaseTitle: 'Fase 3: Bulan 13–18 (Persiapan Pasca-Nikah)',
+                label: 'Susun simulasi cashflow bulanan setelah menikah (Single vs Dual Income)',
+                subline: 'Pastikan cicilan atau sewa hunian tidak melebihi 30% total pendapatan rumah tangga',
+                checked: false
+            },
+            {
+                id: 'c9',
+                phase: 'Fase 4',
+                phaseTitle: 'Fase 4: Bulan 19–24 (Pelunasan & Finalisasi)',
+                label: 'Selesaikan seluruh pelunasan vendor maksimal H-1 bulan',
+                subline: 'Hindari berutang atau menggunakan paylater untuk biaya resepsi',
+                checked: false
+            },
+            {
+                id: 'c10',
+                phase: 'Fase 4',
+                phaseTitle: 'Fase 4: Bulan 19–24 (Pelunasan & Finalisasi)',
+                label: 'Urus administrasi KUA/Catatan Sipil, tes kesehatan pra-nikah, & siapkan dana tak terduga hari-H',
+                subline: 'Siapkan uang tunai Rp3–5 juta di luar anggaran vendor untuk kebutuhan mendadak saat acara',
+                checked: false
+            }
+        ];
+
+        const VENDOR_CATEGORIES = [
+            { name: 'Catering 500 Pax (55%)', pct: 0.55, inflationRisk: 0.40 },
+            { name: 'Venue & Dekorasi (20%)', pct: 0.20, inflationRisk: 0.35 },
+            { name: 'MUA & Busana Pengantin (10%)', pct: 0.10, inflationRisk: 0.25 },
+            { name: 'WO & Dokumentasi Foto/Video (10%)', pct: 0.10, inflationRisk: 0.25 },
+            { name: 'KUA, Mahar, Cincin & Printilan (5%)', pct: 0.05, inflationRisk: 0.15 }
+        ];
+
+        let state = { ...DEFAULT_STATE };
+        let checklistItems = [];
+        let donutChart = null;
+        let growthChart = null;
+
+        // ==========================================
+        // 2. UTILITY FUNCTIONS (CURRENCY & TOAST)
+        // ==========================================
+        function formatRupiah(num) {
+            const rounded = Math.round(num || 0);
+            const sign = rounded < 0 ? '-' : '';
+            return sign + 'Rp ' + Math.abs(rounded).toLocaleString('id-ID');
+        }
+
+        function formatShortRupiah(num) {
+            const abs = Math.abs(num);
+            const sign = num < 0 ? '-' : '';
+            if (abs >= 1000000) {
+                return sign + 'Rp ' + (abs / 1000000).toFixed(1).replace('.', ',') + ' Jt';
+            }
+            return formatRupiah(num);
+        }
+
+        function parseRupiahInput(str) {
+            const cleaned = String(str).replace(/[^0-9]/g, '');
+            return parseInt(cleaned, 10) || 0;
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // ==========================================
+        // 3. LOCAL STORAGE PERSISTENCE
+        // ==========================================
+        function loadSavedData() {
+            try {
+                const savedChecklist = localStorage.getItem('nikahplan_checklist_v1');
+                if (savedChecklist) {
+                    checklistItems = JSON.parse(savedChecklist);
+                } else {
+                    checklistItems = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+                }
+            } catch (e) {
+                checklistItems = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+            }
+        }
+
+        function saveChecklist() {
+            try {
+                localStorage.setItem('nikahplan_checklist_v1', JSON.stringify(checklistItems));
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+        }
+
+        // ==========================================
+        // 4. CORE CALCULATION ENGINE
+        // ==========================================
+        function calculateFinancials() {
+            const {
+                income, months, weddingTarget, postWeddingTarget,
+                partnerSharePct, includeThr, rdpuRate,
+                wedPct, postPct,
+                subHousing, subFood, subTransport, subDating, subMisc
+            } = state;
+
+            // Partner contribution reduces the groom's wedding target burden
+            const partnerAmount = weddingTarget * (partnerSharePct / 100);
+            const myWeddingTarget = weddingTarget - partnerAmount;
+            const myTotalTarget = myWeddingTarget + postWeddingTarget;
+
+            // Monthly nominal allocations
+            const wedMonthly = income * (wedPct / 100);
+            const postMonthly = income * (postPct / 100);
+            const needsMonthly = subHousing + subFood + subTransport;
+            const wantsMonthly = subDating + subMisc;
+
+            const needsPct = income > 0 ? (needsMonthly / income) * 100 : 0;
+            const wantsPct = income > 0 ? (wantsMonthly / income) * 100 : 0;
+            const totalAllocatedPct = wedPct + postPct + needsPct + wantsPct;
+
+            // Month-by-month simulation for compounding RDPU & THR spikes
+            const monthlyRate = (rdpuRate / 100) / 12;
+            const thrCount = Math.floor(months / 12);
+            const totalThrBonus = includeThr ? (income * thrCount) : 0;
+
+            let cumWed = 0;
+            let cumPost = 0;
+            const timelineLabels = [];
+            const timelineWedData = [];
+            const timelinePostData = [];
+            const timelineTargetData = [];
+
+            for (let m = 1; m <= months; m++) {
+                // Add monthly contribution
+                cumWed = (cumWed + wedMonthly) * (1 + monthlyRate);
+                cumPost = (cumPost + postMonthly) * (1 + monthlyRate);
+
+                // Add THR every 12th month if enabled
+                if (includeThr && m % 12 === 0) {
+                    cumWed += income;
+                }
+
+                timelineLabels.push(`Bln ${m}`);
+                timelineWedData.push(Math.round(cumWed));
+                timelinePostData.push(Math.round(cumPost));
+                timelineTargetData.push(Math.round(myTotalTarget));
+            }
+
+            const totalProjected = cumWed + cumPost;
+            const totalGapOrSurplus = totalProjected - myTotalTarget;
+            const wedGapOrSurplus = cumWed - myWeddingTarget;
+            const postGapOrSurplus = cumPost - postWeddingTarget;
+
+            return {
+                partnerAmount,
+                myWeddingTarget,
+                myTotalTarget,
+                wedMonthly,
+                postMonthly,
+                needsMonthly,
+                wantsMonthly,
+                needsPct,
+                wantsPct,
+                totalAllocatedPct,
+                totalThrBonus,
+                thrCount,
+                cumWed,
+                cumPost,
+                totalProjected,
+                totalGapOrSurplus,
+                wedGapOrSurplus,
+                postGapOrSurplus,
+                timelineLabels,
+                timelineWedData,
+                timelinePostData,
+                timelineTargetData
+            };
+        }
+
+        // ==========================================
+        // 5. UI RENDERING & CHARTS UPDATE
+        // ==========================================
+        function updateUI() {
+            const calc = calculateFinancials();
+
+            // Update Duration labels across UI
+            document.querySelectorAll('.duration-text').forEach(el => {
+                el.textContent = state.months;
+            });
+
+            // 1. Update Hero KPI Cards
+            const totalMonthlySave = calc.wedMonthly + calc.postMonthly;
+            const saveRatio = state.wedPct + state.postPct;
+            document.getElementById('kpiMonthlySave').innerHTML = `${formatRupiah(totalMonthlySave)}<span class="text-xs font-normal text-slate-500">/bln</span>`;
+            document.getElementById('kpiTotalProjected').textContent = formatRupiah(calc.totalProjected);
+            document.getElementById('idealSaveRatioBadge').textContent = `${saveRatio}%`;
+
+            const kpiStatusCard = document.getElementById('kpiStatusCard');
+            const kpiSurplusStatus = document.getElementById('kpiSurplusStatus');
+            if (calc.totalGapOrSurplus >= 0) {
+                kpiStatusCard.className = 'col-span-2 sm:col-span-1 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5';
+                kpiSurplusStatus.className = 'font-display text-sm sm:text-base font-bold text-emerald-700 mt-0.5';
+                kpiSurplusStatus.textContent = `Surplus ${formatShortRupiah(calc.totalGapOrSurplus)}`;
+            } else {
+                kpiStatusCard.className = 'col-span-2 sm:col-span-1 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5';
+                kpiSurplusStatus.className = 'font-display text-sm sm:text-base font-bold text-rose-700 mt-0.5';
+                kpiSurplusStatus.textContent = `Kurang ${formatShortRupiah(Math.abs(calc.totalGapOrSurplus))}`;
+            }
+
+            // 2. Update Hero Controls Metadata
+            const years = (state.months / 12).toFixed(1).replace('.0', '');
+            document.getElementById('monthsDisplay').textContent = `${state.months} Bulan (${years} Thn)`;
+            document.getElementById('partnerShareDisplay').textContent = `${state.partnerSharePct}% (${formatShortRupiah(calc.partnerAmount)})`;
+            
+            if (state.partnerSharePct > 0) {
+                document.getElementById('partnerReliefNote').innerHTML = `Pasangan bantu <strong>${formatRupiah(calc.partnerAmount)}</strong>; targetmu turun jadi <strong>${formatRupiah(calc.myWeddingTarget)}</strong>`;
+            } else {
+                document.getElementById('partnerReliefNote').textContent = `100% biaya nikah ditanggung sendiri (${formatRupiah(state.weddingTarget)})`;
+            }
+
+            document.getElementById('thrAmountNote').textContent = `${calc.thrCount}x THR = +${formatRupiah(state.income * calc.thrCount)}`;
+            document.getElementById('rdpuRateDisplay').textContent = `${state.rdpuRate}% / thn`;
+
+            // 3. Update Tab 1 Sliders & Labels
+            document.getElementById('wedPctLabel').textContent = `${state.wedPct}%`;
+            document.getElementById('wedNominalLabel').textContent = `(${formatRupiah(calc.wedMonthly)}/bln)`;
+            document.getElementById('wedAccumLabel').textContent = formatRupiah(calc.cumWed);
+
+            const wedGapBadge = document.getElementById('wedGapBadge');
+            if (calc.wedGapOrSurplus >= 0) {
+                wedGapBadge.className = 'font-semibold text-emerald-700';
+                wedGapBadge.textContent = `Surplus +${formatShortRupiah(calc.wedGapOrSurplus)}`;
+            } else {
+                wedGapBadge.className = 'font-semibold text-amber-700';
+                wedGapBadge.textContent = `Kurang ${formatShortRupiah(Math.abs(calc.wedGapOrSurplus))}`;
+            }
+
+            document.getElementById('postPctLabel').textContent = `${state.postPct}%`;
+            document.getElementById('postNominalLabel').textContent = `(${formatRupiah(calc.postMonthly)}/bln)`;
+            document.getElementById('postAccumLabel').textContent = formatRupiah(calc.cumPost);
+
+            const postGapBadge = document.getElementById('postGapBadge');
+            if (calc.postGapOrSurplus >= 0) {
+                postGapBadge.className = 'font-semibold text-emerald-700';
+                postGapBadge.textContent = `Target tercapai (+${formatShortRupiah(calc.postGapOrSurplus)})`;
+            } else {
+                postGapBadge.className = 'font-semibold text-amber-700';
+                postGapBadge.textContent = `Kurang ${formatShortRupiah(Math.abs(calc.postGapOrSurplus))}`;
+            }
+
+            // Needs & Wants Labels
+            document.getElementById('needsPctLabel').textContent = `${calc.needsPct.toFixed(1).replace('.0', '')}%`;
+            document.getElementById('needsNominalLabel').textContent = `(${formatRupiah(calc.needsMonthly)}/bln)`;
+            document.getElementById('subHousingVal').textContent = formatRupiah(state.subHousing);
+            document.getElementById('subFoodVal').textContent = formatRupiah(state.subFood);
+            document.getElementById('subTransportVal').textContent = formatRupiah(state.subTransport);
+
+            document.getElementById('wantsPctLabel').textContent = `${calc.wantsPct.toFixed(1).replace('.0', '')}%`;
+            document.getElementById('wantsNominalLabel').textContent = `(${formatRupiah(calc.wantsMonthly)}/bln)`;
+            document.getElementById('subDatingVal').textContent = formatRupiah(state.subDating);
+            document.getElementById('subMiscVal').textContent = formatRupiah(state.subMisc);
+
+            // Total Allocation Balance Alert
+            const roundedTotalPct = Math.round(calc.totalAllocatedPct * 10) / 10;
+            const totalPercentBadge = document.getElementById('totalPercentBadge');
+            const balanceAlertBox = document.getElementById('balanceAlertBox');
+            const balanceIcon = document.getElementById('balanceIcon');
+            const balanceTitle = document.getElementById('balanceTitle');
+            const balanceDesc = document.getElementById('balanceDesc');
+            const autoBalanceBtn = document.getElementById('autoBalanceBtn');
+
+            totalPercentBadge.textContent = `Total: ${roundedTotalPct}%`;
+
+            if (Math.abs(roundedTotalPct - 100) <= 0.2) {
+                totalPercentBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+                balanceAlertBox.className = 'p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3';
+                balanceIcon.className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0';
+                balanceIcon.textContent = '✓';
+                balanceTitle.className = 'text-xs font-bold text-emerald-900';
+                balanceTitle.textContent = 'Alokasi Gaji Seimbang (100%)';
+                balanceDesc.className = 'text-[11px] text-emerald-700';
+                balanceDesc.textContent = `Seluruh ${formatRupiah(state.income)} teralokasi dengan rasio tabungan ${saveRatio}%.`;
+                autoBalanceBtn.classList.add('hidden');
+            } else if (roundedTotalPct > 100) {
+                const overAmount = (calc.wedMonthly + calc.postMonthly + calc.needsMonthly + calc.wantsMonthly) - state.income;
+                totalPercentBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800';
+                balanceAlertBox.className = 'p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-3';
+                balanceIcon.className = 'w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center font-bold text-sm shrink-0';
+                balanceIcon.textContent = '!';
+                balanceTitle.className = 'text-xs font-bold text-rose-900';
+                balanceTitle.textContent = `Anggaran Overbudget (${roundedTotalPct}%)`;
+                balanceDesc.className = 'text-[11px] text-rose-700';
+                balanceDesc.textContent = `Pengeluaran & tabungan melebihi gaji sebesar ${formatRupiah(overAmount)}/bulan.`;
+                autoBalanceBtn.classList.remove('hidden');
+            } else {
+                const leftAmount = state.income - (calc.wedMonthly + calc.postMonthly + calc.needsMonthly + calc.wantsMonthly);
+                totalPercentBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+                balanceAlertBox.className = 'p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3';
+                balanceIcon.className = 'w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0';
+                balanceIcon.textContent = '+';
+                balanceTitle.className = 'text-xs font-bold text-amber-900';
+                balanceTitle.textContent = `Ada Sisa Gaji Belum Teralokasi (${(100 - roundedTotalPct).toFixed(1)}%)`;
+                balanceDesc.className = 'text-[11px] text-amber-700';
+                balanceDesc.textContent = `Sisa ${formatRupiah(leftAmount)}/bln bisa dimasukkan ke Dana Pernikahan.`;
+                autoBalanceBtn.classList.remove('hidden');
+            }
+
+            // 4. Update Summary Table & Donut Center
+            document.getElementById('donutCenterRatio').textContent = `${saveRatio}%`;
+            document.getElementById('donutCenterNominal').textContent = `${formatShortRupiah(totalMonthlySave)}/bln`;
+
+            document.getElementById('tblWedMonthly').textContent = formatRupiah(calc.wedMonthly);
+            document.getElementById('tblWedTotal').textContent = formatRupiah(calc.cumWed);
+            document.getElementById('tblPostMonthly').textContent = formatRupiah(calc.postMonthly);
+            document.getElementById('tblPostTotal').textContent = formatRupiah(calc.cumPost);
+            document.getElementById('tblNeedsMonthly').textContent = formatRupiah(calc.needsMonthly);
+            document.getElementById('tblWantsMonthly').textContent = formatRupiah(calc.wantsMonthly);
+
+            // Dynamic Advice Box
+            const adviceEl = document.getElementById('dynamicAdviceText');
+            if (calc.totalGapOrSurplus >= 0) {
+                adviceEl.innerHTML = `Target tercapai! Total dana terkumpul mencapai <strong>${formatRupiah(calc.totalProjected)}</strong>, memberikan ruang cadangan <strong>${formatRupiah(calc.totalGapOrSurplus)}</strong> untuk biaya tak terduga hari-H.`;
+            } else {
+                adviceEl.innerHTML = `Masih terdapat selisih <strong>${formatRupiah(Math.abs(calc.totalGapOrSurplus))}</strong> dari total target. Coba aktifkan <strong>alokasi THR</strong>, naikkan <strong>RDPU ke 5%</strong>, atau diskusikan <strong>patungan pasangan 20%–30%</strong>.`;
+            }
+
+            // Print Subtitle Update
+            document.getElementById('printSummarySubtitle').textContent =
+                `Gaji: ${formatRupiah(state.income)}/bln | Durasi: ${state.months} Bulan | Target Nikah: ${formatRupiah(state.weddingTarget)} | Proyeksi Akhir: ${formatRupiah(calc.totalProjected)}`;
+
+            // 5. Update Tab 2: Vendor Breakdown & Post-Wedding Setup
+            renderVendorBreakdown();
+            updatePostWeddingSetup(calc.cumPost);
+
+            // 6. Update Charts
+            updateCharts(calc);
+        }
+
+        function renderVendorBreakdown() {
+            const container = document.getElementById('vendorBreakdownList');
+            container.innerHTML = '';
+
+            let totalDp = 0;
+            let totalSavedInflation = 0;
+
+            VENDOR_CATEGORIES.forEach((v, idx) => {
+                const nominal = state.weddingTarget * v.pct;
+                const dpAmount = nominal * 0.30; // 30% DP in Year 1
+                const isLocked = state.lockedVendors.includes(idx);
+                
+                // Inflation protection estimate (comparing 60jt base vs 100jt inflated)
+                const savedInflation = nominal * (v.inflationRisk * 0.5);
+
+                if (isLocked) {
+                    totalDp += dpAmount;
+                    totalSavedInflation += savedInflation;
+                }
+
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-3 ${isLocked ? 'bg-emerald-50/70 border-emerald-300' : 'bg-slate-50 border-slate-200 hover:border-slate-300'}`;
+                row.onclick = () => toggleVendorLock(idx);
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <input type="checkbox" ${isLocked ? 'checked' : ''} class="w-4 h-4 accent-emerald-600 rounded cursor-pointer" onclick="event.stopPropagation(); toggleVendorLock(${idx})">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${v.name}</p>
+                            <p class="text-[11px] text-slate-500">DP 30%: <strong>${formatRupiah(dpAmount)}</strong></p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-display font-bold text-xs sm:text-sm text-slate-900">${formatRupiah(nominal)}</p>
+                        <span class="text-[10px] font-semibold ${isLocked ? 'text-emerald-700' : 'text-slate-400'}">${isLocked ? 'Harga Terkunci ✓' : 'Klik untuk Lock DP'}</span>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            document.getElementById('vendorDpNeeded').textContent = formatRupiah(totalDp);
+            document.getElementById('vendorInflationSaved').textContent = `~${formatRupiah(totalSavedInflation)}`;
+        }
+
+        function toggleVendorLock(idx) {
+            if (state.lockedVendors.includes(idx)) {
+                state.lockedVendors = state.lockedVendors.filter(i => i !== idx);
+            } else {
+                state.lockedVendors.push(idx);
+            }
+            renderVendorBreakdown();
+        }
+
+        function updatePostWeddingSetup(availablePostFund) {
+            document.getElementById('pwRentVal').textContent = formatRupiah(state.pwRent);
+            document.getElementById('pwFurnVal').textContent = formatRupiah(state.pwFurn);
+            document.getElementById('pwEmergVal').textContent = formatRupiah(state.pwEmerg);
+
+            const totalNeeded = state.pwRent + state.pwFurn + state.pwEmerg;
+            const diff = availablePostFund - totalNeeded;
+
+            document.getElementById('postFundAvailableBadge').textContent = `Dana Tersedia: ${formatRupiah(availablePostFund)}`;
+            document.getElementById('pwTotalNeeded').textContent = formatRupiah(totalNeeded);
+
+            const diffEl = document.getElementById('pwDiffStatus');
+            const boxEl = document.getElementById('pwSummaryBox');
+            if (diff >= 0) {
+                boxEl.className = 'mt-5 pt-4 border-t border-slate-100 bg-teal-50/70 rounded-xl p-4';
+                diffEl.className = 'font-display font-bold text-emerald-700 text-sm';
+                diffEl.textContent = diff === 0 ? 'Pas (Rp 0)' : `Surplus +${formatRupiah(diff)}`;
+            } else {
+                boxEl.className = 'mt-5 pt-4 border-t border-slate-100 bg-rose-50/70 rounded-xl p-4';
+                diffEl.className = 'font-display font-bold text-rose-700 text-sm';
+                diffEl.textContent = `Kurang ${formatRupiah(Math.abs(diff))}`;
+            }
+        }
+
+        function updateCharts(calc) {
+            // 1. Donut Chart
+            const donutCtx = document.getElementById('allocationDonutChart').getContext('2d');
+            const donutData = [
+                Math.round(calc.wedMonthly),
+                Math.round(calc.postMonthly),
+                Math.round(calc.needsMonthly),
+                Math.round(calc.wantsMonthly)
+            ];
+
+            if (donutChart) {
+                donutChart.data.datasets[0].data = donutData;
+                donutChart.update();
+            } else {
+                donutChart = new Chart(donutCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Dana Nikah', 'Pasca-Nikah', 'Needs (Pokok)', 'Wants (Hiburan)'],
+                        datasets: [{
+                            data: donutData,
+                            backgroundColor: ['#059669', '#0d9488', '#2563eb', '#f59e0b'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff',
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '72%',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        const val = ctx.raw;
+                                        const pct = state.income > 0 ? ((val / state.income) * 100).toFixed(1) : 0;
+                                        return ` ${ctx.label}: ${formatRupiah(val)} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 2. Stacked Bar + Line Target Growth Chart
+            const growthCtx = document.getElementById('growthProjectionChart').getContext('2d');
+            if (growthChart) {
+                growthChart.data.labels = calc.timelineLabels;
+                growthChart.data.datasets[0].data = calc.timelineWedData;
+                growthChart.data.datasets[1].data = calc.timelinePostData;
+                growthChart.data.datasets[2].data = calc.timelineTargetData;
+                growthChart.update();
+            } else {
+                growthChart = new Chart(growthCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: calc.timelineLabels,
+                        datasets: [
+                            {
+                                label: 'Akumulasi Dana Nikah',
+                                data: calc.timelineWedData,
+                                backgroundColor: '#059669',
+                                borderRadius: 4,
+                                stack: 'savings'
+                            },
+                            {
+                                label: 'Akumulasi Pasca-Nikah',
+                                data: calc.timelinePostData,
+                                backgroundColor: '#14b8a6',
+                                borderRadius: 4,
+                                stack: 'savings'
+                            },
+                            {
+                                label: 'Total Target Kebutuhanmu',
+                                data: calc.timelineTargetData,
+                                type: 'line',
+                                borderColor: '#f43f5e',
+                                borderWidth: 2,
+                                borderDash: [6, 4],
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            x: {
+                                stacked: true,
+                                grid: { display: false },
+                                ticks: { font: { size: 11 }, maxRotation: 0 }
+                            },
+                            y: {
+                                stacked: true,
+                                border: { display: false },
+                                grid: { color: '#f1f5f9' },
+                                ticks: {
+                                    font: { size: 11 },
+                                    callback: (val) => (val / 1000000) + ' Jt'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        return ` ${ctx.dataset.label}: ${formatRupiah(ctx.raw)}`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // ==========================================
+        // 6. CHECKLIST RENDERING & INTERACTIONS
+        // ==========================================
+        function renderChecklist() {
+            const grid = document.getElementById('checklistPhasesGrid');
+            grid.innerHTML = '';
+
+            const phases = [
+                { key: 'Fase 1', title: 'Fase 1: Bulan 1–6 (Fondasi & Komitmen)', badgeColor: 'bg-emerald-100 text-emerald-800' },
+                { key: 'Fase 2', title: 'Fase 2: Bulan 7–12 (Lock Harga Vendor)', badgeColor: 'bg-blue-100 text-blue-800' },
+                { key: 'Fase 3', title: 'Fase 3: Bulan 13–18 (Persiapan Pasca-Nikah)', badgeColor: 'bg-teal-100 text-teal-800' },
+                { key: 'Fase 4', title: 'Fase 4: Bulan 19–24 (Pelunasan & Finalisasi)', badgeColor: 'bg-amber-100 text-amber-800' }
+            ];
+
+            phases.forEach(p => {
+                const items = checklistItems.filter(item => item.phase === p.key);
+                const doneCount = items.filter(i => i.checked).length;
+
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5 flex flex-col gap-3';
+
+                let itemsHtml = '';
+                items.forEach(item => {
+                    itemsHtml += `
+                        <div class="group flex items-start justify-between gap-2.5 p-3 rounded-xl bg-white border ${item.checked ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200/80 hover:border-slate-300'} transition">
+                            <label class="flex items-start gap-3 cursor-pointer flex-1">
+                                <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="mt-0.5 w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0">
+                                <div>
+                                    <p class="text-xs sm:text-sm font-semibold ${item.checked ? 'line-through text-slate-400' : 'text-slate-800'} leading-snug">${item.label}</p>
+                                    ${item.subline ? `<p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${item.subline}</p>` : ''}
+                                </div>
+                            </label>
+                            ${item.custom ? `
+                                <button onclick="deleteChecklistItem('${item.id}')" class="text-slate-400 hover:text-rose-600 p-1 rounded transition no-print" title="Hapus tugas">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="font-display font-bold text-xs sm:text-sm text-slate-900">${p.title}</h4>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${p.badgeColor} shrink-0">${doneCount}/${items.length}</span>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${itemsHtml || '<p class="text-xs text-slate-400 italic">Belum ada tugas di fase ini.</p>'}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Update overall progress bar
+            const total = checklistItems.length;
+            const completed = checklistItems.filter(i => i.checked).length;
+            const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            document.getElementById('checklistProgressText').textContent = `${pct}% (${completed}/${total} Selesai)`;
+            document.getElementById('checklistProgressBar').style.width = `${pct}%`;
+            document.getElementById('navChecklistCount').textContent = `${completed}/${total}`;
+        }
+
+        function toggleChecklistItem(id) {
+            const target = checklistItems.find(i => i.id === id);
+            if (target) {
+                target.checked = !target.checked;
+                saveChecklist();
+                renderChecklist();
+                if (target.checked) {
+                    showToast('Tahapan selesai ditandai!');
+                }
+            }
+        }
+
+        function deleteChecklistItem(id) {
+            checklistItems = checklistItems.filter(i => i.id !== id);
+            saveChecklist();
+            renderChecklist();
+            showToast('Tugas tambahan dihapus.');
+        }
+
+        // ==========================================
+        // 7. USER ACTIONS & EVENT LISTENERS
+        // ==========================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-600 hover:bg-slate-100';
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.className = 'tab-btn flex-1 min-w-[160px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm';
+
+            // Resize charts cleanly when switching tabs
+            if (tabId === 'tab-projection' && growthChart) {
+                growthChart.resize();
+            }
+            if (tabId === 'tab-budget' && donutChart) {
+                donutChart.resize();
+            }
+        }
+
+        function setIncome(val) {
+            state.income = val;
+            document.getElementById('incomeInput').value = val.toLocaleString('id-ID');
+            updateUI();
+            showToast(`Gaji bulanan diatur ke ${formatRupiah(val)}`);
+        }
+
+        function autoBalanceWedding() {
+            const calc = calculateFinancials();
+            const currentExpensesPct = calc.needsPct + calc.wantsPct + state.postPct;
+            const newWedPct = Math.max(5, Math.min(80, Math.round(100 - currentExpensesPct)));
+            state.wedPct = newWedPct;
+            document.getElementById('wedPctSlider').value = newWedPct;
+            updateUI();
+            showToast(`Porsi Dana Nikah otomatis disesuaikan ke ${newWedPct}%`);
+        }
+
+        function resetAllDefaults() {
+            state = { ...DEFAULT_STATE };
+            checklistItems = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+            saveChecklist();
+
+            // Sync DOM inputs
+            document.getElementById('incomeInput').value = state.income.toLocaleString('id-ID');
+            document.getElementById('weddingTargetInput').value = state.weddingTarget.toLocaleString('id-ID');
+            document.getElementById('postWeddingTargetInput').value = state.postWeddingTarget.toLocaleString('id-ID');
+            document.getElementById('monthsSlider').value = state.months;
+            document.getElementById('partnerShareSlider').value = state.partnerSharePct;
+            document.getElementById('includeThrToggle').checked = state.includeThr;
+            document.getElementById('rdpuRateSlider').value = state.rdpuRate;
+
+            document.getElementById('wedPctSlider').value = state.wedPct;
+            document.getElementById('postPctSlider').value = state.postPct;
+            document.getElementById('subHousingSlider').value = state.subHousing;
+            document.getElementById('subFoodSlider').value = state.subFood;
+            document.getElementById('subTransportSlider').value = state.subTransport;
+            document.getElementById('subDatingSlider').value = state.subDating;
+            document.getElementById('subMiscSlider').value = state.subMisc;
+
+            document.getElementById('pwRentSlider').value = state.pwRent;
+            document.getElementById('pwFurnSlider').value = state.pwFurn;
+            document.getElementById('pwEmergSlider').value = state.pwEmerg;
+
+            updateUI();
+            renderChecklist();
+            showToast('Simulasi & checklist dikembalikan ke pengaturan awal.');
+        }
+
+        function bindCurrencyInput(elementId, stateKey) {
+            const el = document.getElementById(elementId);
+            el.addEventListener('input', (e) => {
+                const raw = parseRupiahInput(e.target.value);
+                state[stateKey] = raw;
+                e.target.value = raw > 0 ? raw.toLocaleString('id-ID') : '';
+                updateUI();
+            });
+            el.addEventListener('blur', (e) => {
+                if (state[stateKey] === 0) {
+                    e.target.value = '0';
+                }
+            });
+        }
+
+        function initEventListeners() {
+            bindCurrencyInput('incomeInput', 'income');
+            bindCurrencyInput('weddingTargetInput', 'weddingTarget');
+            bindCurrencyInput('postWeddingTargetInput', 'postWeddingTarget');
+
+            document.getElementById('monthsSlider').addEventListener('input', (e) => {
+                state.months = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('partnerShareSlider').addEventListener('input', (e) => {
+                state.partnerSharePct = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('includeThrToggle').addEventListener('change', (e) => {
+                state.includeThr = e.target.checked;
+                updateUI();
+            });
+
+            document.getElementById('rdpuRateSlider').addEventListener('input', (e) => {
+                state.rdpuRate = parseFloat(e.target.value);
+                updateUI();
+            });
+
+            // Allocation Sliders
+            document.getElementById('wedPctSlider').addEventListener('input', (e) => {
+                state.wedPct = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('postPctSlider').addEventListener('input', (e) => {
+                state.postPct = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('subHousingSlider').addEventListener('input', (e) => {
+                state.subHousing = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('subFoodSlider').addEventListener('input', (e) => {
+                state.subFood = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('subTransportSlider').addEventListener('input', (e) => {
+                state.subTransport = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('subDatingSlider').addEventListener('input', (e) => {
+                state.subDating = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('subMiscSlider').addEventListener('input', (e) => {
+                state.subMisc = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            // Post-Wedding Setup Sliders
+            document.getElementById('pwRentSlider').addEventListener('input', (e) => {
+                state.pwRent = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('pwFurnSlider').addEventListener('input', (e) => {
+                state.pwFurn = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            document.getElementById('pwEmergSlider').addEventListener('input', (e) => {
+                state.pwEmerg = parseInt(e.target.value, 10);
+                updateUI();
+            });
+
+            // Add Custom Checklist Task
+            document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('newTaskInput');
+                const phase = document.getElementById('newTaskPhase').value;
+                const text = input.value.trim();
+                if (!text) return;
+
+                checklistItems.push({
+                    id: 'custom_' + Date.now(),
+                    phase: phase,
+                    label: text,
+                    subline: 'Agenda tambahan pribadi',
+                    checked: false,
+                    custom: true
+                });
+
+                input.value = '';
+                saveChecklist();
+                renderChecklist();
+                showToast('Tugas baru ditambahkan ke ' + phase);
+            });
+        }
+
+        // ==========================================
+        // 8. INITIALIZATION ON LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedData();
+            initEventListeners();
+            updateUI();
+            renderChecklist();
+        });
+    </script>
+</body>
+</html>
