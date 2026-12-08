@@ -528,7 +528,7 @@
     <div class="top"><span>a tiny corner of the internet</span><span class="heart">made with ♡</span></div>
 
     <section class="card" id="intro">
-      <div class="eyebrow">a little surprise for Nanda Eka Putri</div>
+      <div class="eyebrow">a little surprise for You</div>
       <div class="hero-art" aria-hidden="true">
         <span class="float f1">✦</span><span class="float f2">♡</span><span class="float f3">🌷</span><span
           class="float f4">✧</span>
@@ -536,7 +536,7 @@
           <div class="seal">♥</div>
         </div>
       </div>
-      <h1>Hai, nep<span style="color:#d97896">.</span></h1>
+      <h1>Hai, kamu<span style="color:#d97896">.</span></h1>
       <p>Ada sesuatu yang ingin aku sampaikan.<br>Tenang, bukan tagihan atau bug report kok. 😄</p>
       <button class="btn" onclick="start()">Buka surat kecil ini ♡</button>
       <div class="hint">dibuat khusus untuk seseorang yang spesial</div>
@@ -631,7 +631,7 @@
       event.preventDefault();
       const username = document.getElementById('loginUser').value.trim();
       const password = document.getElementById('loginPass').value;
-      if (username === 'hab_nep' && password === 'segelaskopisejutacerita') {
+      if (username === 'hello' && password === 'segelaskopisejutacerita') {
         loginGate.classList.add('hidden');
         siteContent.classList.remove('hidden');
 
@@ -665,7 +665,7 @@
 
       // Ketika dia memilih Yes
       sendTelegramNotification(
-        "❤️ Nep said YES!"
+        "❤️ Her said YES!"
       );
       story.classList.add('hidden'); result.classList.remove('hidden');
       document.getElementById('resultTitle').textContent = 'You just made me smile. ♡';
@@ -679,7 +679,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
       // Ketika dia memilih Maybe
       sendTelegramNotification(
-        "Nep masih mikir dulu, bingung!"
+        "Her masih mikir dulu, bingung!"
       );
     }
     function restart() { result.classList.add('hidden'); intro.classList.remove('hidden'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
